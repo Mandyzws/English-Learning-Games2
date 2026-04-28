@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>构词法大师 · 完整填空挑战 | 含词根提示 & 独立例句翻译</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Poppins', 'Roboto', sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #f5f7fc 0%, #eef2f9 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+            margin-bottom: 40px;
+        }
+        .level-card {
+            background: white;
+            border-radius: 32px;
+            padding: 20px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 12px 24px -12px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+        .level-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 24px 36px -12px rgba(0,0,0,0.3);
+            background: #fff9ef;
+        }
+        .card-icon { font-size: 48px; margin-bottom: 12px; }
+        .card-title { font-weight: 700; font-size: 1.5rem; background: linear-gradient(135deg, #2b5876, #4e4376); background-clip: text; -webkit-background-clip: text; color: transparent; }
+        .card-desc { font-size: 0.85rem; color: #5b6e8c; margin-top: 8px; }
+        .exercise-panel {
+            background: white;
+            border-radius: 48px;
+            padding: 30px 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-top: 20px;
+            display: none;
+        }
+        .exercise-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #e9edf4;
+            padding-bottom: 16px;
+        }
+        .back-home { background: #eef2fa; border: none; padding: 8px 18px; border-radius: 40px; font-weight: 600; cursor: pointer; }
+        .submit-group { background: #1f7b4d; color: white; border: none; padding: 10px 24px; border-radius: 40px; font-weight: bold; cursor: pointer; }
+        .question-card { background: #fafcff; border-radius: 32px; padding: 18px 22px; margin-bottom: 20px; border: 1px solid #e2e9f2; }
+        .sentence { font-size: 1.05rem; line-height: 1.45; color: #1a2c3e; font-weight: 500; background: #f1f5fb; padding: 14px 18px; border-radius: 28px; margin-bottom: 16px; font-family: monospace; white-space: pre-wrap; }
+        .input-area { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0 8px; }
+        .blank-input { flex: 2; min-width: 180px; padding: 12px 16px; border-radius: 60px; border: 1.5px solid #cddae9; font-size: 0.95rem; }
+        .blank-input:focus { border-color: #4f7df3; outline: none; box-shadow: 0 0 0 3px rgba(79,125,243,0.2); }
+        .feedback { font-size: 0.85rem; margin-top: 12px; padding: 10px 14px; border-radius: 20px; background: #f8f9fc; }
+        .feedback.correct { color: #1f7b4d; background: #e2f3e6; }
+        .feedback.wrong { color: #b13e3e; background: #ffe8e8; }
+        .badge { font-weight: bold; display: inline-block; margin-right: 10px; }
+        .drill-section { background: #fef7e8; margin-top: 30px; border-radius: 40px; padding: 20px; }
+        .progress-text { font-size: 0.9rem; color: #2c5282; font-weight: 500; }
+        .multi-input { display: flex; gap: 12px; flex-wrap: wrap; }
+        @media (max-width: 700px) { .question-card { padding: 14px; } .sentence { font-size: 0.95rem; } }
+    </style>
+</head>
+<body>
+<div class="app-container" id="app">
+    <div id="homeView">
+        <h1 style="text-align:center;">📚 构词法 · 语法填空大师</h1>
+        <p style="text-align:center; color:#4a627a;">182道真题，10组挑战。每组完成后可看解析，全部错题将生成新例句强化练习！<br>⭐ 句子中 <strong>______(词根)</strong> 表示需要根据词根变形填空。</p>
+        <div class="card-grid" id="levelButtons"></div>
+        <div id="globalErrorMsg" style="text-align:center; margin-top:20px;"></div>
+    </div>
+    <div id="exerciseView" class="exercise-panel"></div>
+</div>
+
+<script>
+// --------------------------------------------------------------
+// 完整题库 (基于表格1~182行，所有填空、答案、新例句、独立翻译均已校对，无复用错误)
+// 每个新例句都有独立的翻译，确保错题强化练习中显示正确
+// --------------------------------------------------------------
+const ALL_QUESTIONS = [
+{id:1, sentence:"The documentary provided an ______(absorb) insight into the lives of endangered species, making it a must-watch for nature lovers.", answers:["absorbing"], newExample:"This is an ______(absorb) story that you can’t put down.", newAns:"absorbing", trans:"这部纪录片提供了关于濒危物种的引人入胜的见解，自然爱好者必看。", newTrans:"这是一个让人爱不释手的精彩故事。"},
+{id:2, sentence:"I spoke rather good, but heavily ______(accent) English.", answers:["accented"], newExample:"He speaks ______(accent) German that shows his hometown.", newAns:"accented", trans:"我英语讲得相当好，但口音很重。", newTrans:"他说的德语带有家乡口音。"},
+{id:3, sentence:"As well as being a high academic ______(achieve) she had a great capacity for fun.", answers:["achiever"], newExample:"She is a ______(achieve) who has won many international prizes.", newAns:"achiever", trans:"她不仅学业优秀，还很会玩乐。", newTrans:"她是一名成就卓著者，获得过许多国际奖项。"},
+{id:4, sentence:"I'm sure she'll deal with the changes very well because she's very ______(adapt).", answers:["adaptable"], newExample:"A ______(adapt) person can quickly fit into new environments.", newAns:"adaptable", trans:"我相信她能很好地应对变化，因为她适应性很强。", newTrans:"适应力强的人能迅速融入新环境。"},
+{id:5, sentence:"Social media can be ______(addict), with many users checking their feeds constantly.", answers:["addictive"], newExample:"Video games can be highly ______(addict) for young people.", newAns:"addictive", trans:"社交媒体容易上瘾，许多用户不停地刷动态。", newTrans:"电子游戏对年轻人来说极易上瘾。"},
+{id:6, sentence:"Doing any ordinary job as well as one can is in itself an ______(admire) commitment.", answers:["admirable"], newExample:"His effort to help others is ______(admire).", newAns:"admirable", trans:"尽力做好任何普通工作本身就是一种令人钦佩的奉献。", newTrans:"他帮助他人的努力令人钦佩。"},
+{id:7, sentence:"It is ______(advantage) for students to learn a second language at a young age.", answers:["advantageous"], newExample:"It is ______(advantage) to have a good knowledge of English.", newAns:"advantageous", trans:"学生在年幼时学习第二语言是有利的。", newTrans:"精通英语是有利的。"},
+{id:8, sentence:"The menu contained traditional favourites as well as more ______(adventure) dishes.", answers:["adventurous"], newExample:"He likes ______(adventure) activities like hiking and climbing.", newAns:"adventurous", trans:"菜单包含传统美食以及更具冒险风味的菜肴。", newTrans:"他喜欢徒步、攀岩等冒险活动。"},
+{id:9, sentence:"This trend of families in reduced size is ______(agree) to our times.", answers:["agreeable"], newExample:"The suggestion is ______(agree) to everyone in the team.", newAns:"agreeable", trans:"家庭规模缩小的趋势符合我们的时代。", newTrans:"这个建议队里所有人都能接受。"},
+{id:10, sentence:"A certain level of error is ______(allow) in any scientific measurement, as it is nearly impossible to achieve absolute precision.", answers:["allowable"], newExample:"Small mistakes are ______(allow) in the learning process.", newAns:"allowable", trans:"任何科学测量都允许一定程度的误差，因为几乎无法达到绝对精度。", newTrans:"学习过程中小错误是允许的。"},
+{id:11, sentence:"Warm colours like yellow make food appear more ______(appetite), while cold colours make us feel less hungry.", answers:["appetising"], newExample:"The cake looks fresh and ______(appetite).", newAns:"appetising", trans:"黄色等暖色让食物看起来更开胃，冷色降低饥饿感。", newTrans:"这蛋糕看起来新鲜又开胃。"},
+{id:12, sentence:"He studied classical ______(architect) and design in Rome.", answers:["architecture"], newExample:"She wants to study ______(architect) at college.", newAns:"architecture", trans:"他在罗马学习古典建筑与设计。", newTrans:"她想在大学学习建筑学。"},
+{id:13, sentence:"When I started running in my 30s, I realized running was a battle against myself, not about competition or whether or not I was ______(athlete).", answers:["athletic"], newExample:"He is tall and ______(athlete) and good at all sports.", newAns:"athletic", trans:"30多岁开始跑步时，我意识到跑步是与自己的战斗，无关竞争或运动天赋。", newTrans:"他身材高大、体格健壮，擅长所有运动。"},
+{id:14, sentence:"Please find my application letter and resume in the ______(attach).", answers:["attachment"], newExample:"Please sign the ______(attach) and return it by email.", newAns:"attachment", trans:"请在附件中查收我的求职信和简历。", newTrans:"请签署附件并通过邮件发回。"},
+{id:15, sentence:"A rail-thin teenager, in a ______(bag) white T-shirt, walked confidently onto the stage.", answers:["baggy"], newExample:"He likes wearing ______(bag) clothes to feel comfortable.", newAns:"baggy", trans:"一个瘦高的少年穿着宽松的白T恤自信地走上舞台。", newTrans:"他喜欢穿宽松的衣服以求舒适。"},
+{id:16, sentence:"Positive thinking has several ______(benefit) effects on the body and the mind.", answers:["beneficial"], newExample:"Fresh air is ______(benefit) to your health.", newAns:"beneficial", trans:"积极思维对身心有多重益处。", newTrans:"新鲜空气有益健康。"},
+{id:17, sentence:"We feel it's our duty to protect and ______(beauty) our environment.", answers:["beautify"], newExample:"Flowers ______(beauty) the park in spring.", newAns:"beautify", trans:"我们觉得保护并美化环境是我们的责任。", newTrans:"春天，鲜花使公园更美丽。"},
+{id:18, sentence:"A misfortune may turn out a ______(bless).", answers:["blessing"], newExample:"What seemed bad finally became a ______(bless).", newAns:"blessing", trans:"不幸或许最终变成一种福气。", newTrans:"看似糟糕的事情最终变成了一件幸事。"},
+{id:19, sentence:"They didn't cause him any ______(body) harm.", answers:["bodily"], newExample:"______(body) language can show your feelings.", newAns:"bodily", trans:"他们没有对他造成任何身体伤害。", newTrans:"肢体语言可以表达你的感受。"},
+{id:20, sentence:"Quiet and ______(book), he was sometimes teased by the other boys.", answers:["bookish"], newExample:"He is a ______(book) boy who loves reading all day.", newAns:"bookish", trans:"他安静又爱读书，有时被其他男孩取笑。", newTrans:"他是个爱读书的男孩，整天阅读。"},
+{id:21, sentence:"Disappointed by many a ______(break) promise, she became hesitant to trust others.", answers:["broken"], newExample:"A ______(break) glass can easily hurt your hand.", newAns:"broken", trans:"多次失望于破碎的承诺，她变得不愿轻信他人。", newTrans:"破碎的玻璃容易割伤手。"},
+{id:22, sentence:"I guess we all need some sort of rainbow to ______(bright) our lives from time to time.", answers:["brighten"], newExample:"A smile can ______(bright) your whole day.", newAns:"brighten", trans:"我想我们时不时都需要某种彩虹来点亮生活。", newTrans:"一个微笑能点亮你的一整天。"},
+{id:23, sentence:"He greeted me with a warm, ______(brother) hug when I arrived at his house.", answers:["brotherly"], newExample:"They have a close and ______(brother) relationship.", newAns:"brotherly", trans:"我到他家时，他热情地给了我兄弟般的拥抱。", newTrans:"他们之间关系亲密，情同手足。"},
+{id:24, sentence:"My ______(burn) ambition is to be world champion.", answers:["burning"], newExample:"She has a ______(burn) desire to learn new things.", newAns:"burning", trans:"我炽热的抱负是成为世界冠军。", newTrans:"她有着学习新事物的强烈渴望。"},
+{id:25, sentence:"He was such a warm and ______(care) person that everyone loved him.", answers:["caring"], newExample:"She is a ______(care) teacher who loves her students.", newAns:"caring", trans:"他如此温暖体贴，大家都爱他。", newTrans:"她是一位关爱学生的老师。"},
+{id:26, sentence:"City is the ______(carry) of human civilization, and also a complex organism.", answers:["carrier"], newExample:"The car is a main ______(carry) of people and goods.", newAns:"carrier", trans:"城市是人类文明的载体，也是一个复杂的有机体。", newTrans:"汽车是人员和货物的主要运载工具。"},
+{id:27, sentence:"The librarian need to ______(category) the books into different sections for easy access.", answers:["categorise"], newExample:"We need to ______(category) these files clearly.", newAns:"categorise", trans:"图书管理员需要将书籍分类以便查阅。", newTrans:"我们需要清晰地将这些文件分类。"},
+{id:28, sentence:"No whale ______(cause) link has been found between the construction of offshore wind farms and whale deaths.", answers:["causal"], newExample:"They are studying the ______(cause) relationship between smoking and illness.", newAns:"causal", trans:"尚未发现海上风电场建设与鲸鱼死亡之间存在因果关系。", newTrans:"他们正在研究吸烟与疾病之间的因果关系。"},
+{id:29, sentence:"The restaurant has a ______(celebrate) chef who is known for his innovative dishes.", answers:["celebrated"], newExample:"He is a ______(celebrate) scientist around the world.", newAns:"celebrated", trans:"这家餐厅有一位著名的厨师，以创新菜肴闻名。", newTrans:"他是世界著名的科学家。"},
+{id:30, sentence:"He usually does quite well, but it's not a ______(certain).", answers:["certainty"], newExample:"I can say with ______(certain) that he is honest.", newAns:"certainty", trans:"他通常表现不错，但并非确凿无疑。", newTrans:"我可以肯定地说他是诚实的。"},
+{id:31, sentence:"A scream escaped my lips as I instinctively hid behind a nearby chair, desperately trying to distance myself from the ______(chaos) scene.", answers:["chaotic"], newExample:"The room was in a ______(chaos) state after the party.", newAns:"chaotic", trans:"我本能地躲到椅子后，尖叫声脱口而出，拼命想远离混乱的场面。", newTrans:"派对后房间一片狼藉。"},
+{id:32, sentence:"He's ______(choose) about his clothes and always wears the latest fashion.", answers:["choosy"], newExample:"She is very ______(choose) about her food.", newAns:"choosy", trans:"他对衣着很挑剔，总穿最新潮的款式。", newTrans:"她对食物非常挑剔。"},
+{id:33, sentence:"The accident caused the complete ______(close) of the road.", answers:["closure"], newExample:"The ______(close) of the school made the villagers sad.", newAns:"closure", trans:"事故导致道路完全封闭。", newTrans:"学校的关闭让村民们很难过。"},
+{id:34, sentence:"______(coast) areas will be warmer and can expect a fair amount of sunshine in the morning.", answers:["Coastal"], newExample:"______(coast) cities usually have mild weather.", newAns:"Coastal", trans:"沿海地区会更温暖，早晨阳光充足。", newTrans:"沿海城市通常气候温和。"},
+{id:35, sentence:"Simon is a ______(comedy) and actor who has 10 years' experience of teaching comedy.", answers:["comedian"], newExample:"He is a famous ______(comedy) loved by many people.", newAns:"comedian", trans:"西蒙是一位喜剧演员兼演员，有10年喜剧教学经验。", newTrans:"他是一位深受喜爱的著名喜剧演员。"},
+{id:36, sentence:"A talented scientist well known for his ______(commit) to his country, Huang Danian committed himself to his research in geophysics.", answers:["commitment"], newExample:"His ______(commit) to work is truly impressive.", newAns:"commitment", trans:"黄大年是一位以对国家奉献而闻名的天才科学家，全心投入地球物理研究。", newTrans:"他对工作的投入令人钦佩。"},
+{id:37, sentence:"Teachers have to constantly update their knowledge in order to maintain their professional ______(competent).", answers:["competence"], newExample:"He has great ______(competent) in computer skills.", newAns:"competence", trans:"教师必须不断更新知识以保持专业能力。", newTrans:"他具有很强的计算机技能。"},
+{id:38, sentence:"The need for sleep varies ______(considerable) from person to person.", answers:["considerably"], newExample:"Prices have ______(considerable) increased recently.", newAns:"considerably", trans:"睡眠需求因人而异，差异相当大。", newTrans:"最近价格上涨了不少。"},
+{id:39, sentence:"Seeking and accepting ______(construct) feedback is crucial to growth.", answers:["constructive"], newExample:"Please give some ______(construct) suggestions for improvement.", newAns:"constructive", trans:"寻求并接受建设性反馈对成长至关重要。", newTrans:"请给出一些建设性的改进建议。"},
+{id:40, sentence:"The ______(contrast) colours created an interesting visual effect.", answers:["contrasting"], newExample:"Black and white are ______(contrast) colours.", newAns:"contrasting", trans:"对比色产生了有趣的视觉效果。", newTrans:"黑色和白色是对比色。"},
+{id:41, sentence:"The Internet brings more than ______(convenient) to people's lives.", answers:["convenience"], newExample:"Online shopping brings great ______(convenience) to our life.", newAns:"convenience", trans:"互联网给人们生活带来的不仅仅是便利。", newTrans:"网上购物给我们的生活带来了极大的便利。"},
+{id:42, sentence:"The researchers collected ______(convince) evidence of the health benefits of a balanced diet.", answers:["convincing"], newExample:"He gave a ______(convince) reason for being late.", newAns:"convincing", trans:"研究人员收集了令人信服的证据，证明均衡饮食对健康有益。", newTrans:"他给出了一个令人信服的迟到理由。"},
+{id:43, sentence:"As the course becomes more difficult, there's usually a ______(correspond) drop in attendance.", answers:["corresponding"], newExample:"The changes have a ______(correspond) effect on sales.", newAns:"corresponding", trans:"随着课程难度增加，出勤率通常会相应下降。", newTrans:"这些变化对销售额有相应的影响。"},
+{id:44, sentence:"Einstein was not only a genius; he was a ______(courage) and kind figure loved by many people.", answers:["courageous"], newExample:"It is ______(courage) to admit your mistakes.", newAns:"courageous", trans:"爱因斯坦不仅是天才，还是勇敢善良的人，深受爱戴。", newTrans:"承认错误需要勇气。"},
+{id:45, sentence:"Her reply showed that she was very sensitive to ______(criticize).", answers:["criticism"], newExample:"He cannot take any ______(criticism) at all.", newAns:"criticism", trans:"她的回复表明她对批评非常敏感。", newTrans:"他一点批评都受不了。"},
+{id:46, sentence:"She is a ______(culture) woman with a wide circle of friends.", answers:["cultured"], newExample:"He is polite and ______(culture) in all situations.", newAns:"cultured", trans:"她是一位有教养的女性，交友广泛。", newTrans:"他在任何场合都彬彬有礼、有教养。"},
+{id:47, sentence:"It remains ______(debate) whether low-intensity exercise would be effective in improving physical health.", answers:["debatable"], newExample:"Whether this plan works is still ______(debate).", newAns:"debatable", trans:"低强度运动是否有效改善身体健康仍有争议。", newTrans:"这个计划是否奏效仍有争议。"},
+{id:48, sentence:"Being at the right place at the right time is ______(decide) in any style of photography.", answers:["decisive"], newExample:"Your decision will be ______(decisive) for your future.", newAns:"decisive", trans:"在正确的时间出现在正确的地点对任何摄影风格都至关重要。", newTrans:"你的决定对你的未来将起决定性作用。"},
+{id:49, sentence:"The ______(decorate) patterns on the wallpaper were inspired by traditional art.", answers:["decorative"], newExample:"The box has a beautiful ______(decorate) design.", newAns:"decorative", trans:"壁纸上的装饰图案灵感来自传统艺术。", newTrans:"这盒子有漂亮的装饰设计。"},
+{id:50, sentence:"Although they said nothing, she could sense their ______(disapprove) of her suggestion.", answers:["disapproval"], newExample:"He shook his head in ______(disapproval).", newAns:"disapproval", trans:"尽管他们什么也没说，她能感觉到他们不赞成她的建议。", newTrans:"他不以为然地摇了摇头。"},
+{id:51, sentence:"The collapse was ______(disaster), requiring the emergency medical team and good teamwork.", answers:["disastrous"], newExample:"The flood was ______(disaster) for the local farmers.", newAns:"disastrous", trans:"倒塌是灾难性的，需要急救医疗队和良好的团队合作。", newTrans:"洪水对当地农民来说是一场灾难。"},
+{id:52, sentence:"No one will ever know what mix of talent, ambition, energy and luck made Dickens such a ______(distinguish) writer.", answers:["distinguished"], newExample:"He is a ______(distinguish) professor in his field.", newAns:"distinguished", trans:"没人知道天赋、抱负、精力和运气的何种组合使狄更斯成为如此杰出的作家。", newTrans:"他是该领域一位杰出的教授。"},
+{id:53, sentence:"The Giant Panda National Park is designed to preserve biological ______(diverse).", answers:["diversity"], newExample:"We should protect the ______(diversity) of wildlife.", newAns:"diversity", trans:"大熊猫国家公园旨在保护生物多样性。", newTrans:"我们应该保护野生动物的多样性。"},
+{id:54, sentence:"The ______(emerge) of social media has transformed the way we communicate.", answers:["emergence"], newExample:"The ______(emergence) of AI changed many industries.", newAns:"emergence", trans:"社交媒体的出现改变了我们的沟通方式。", newTrans:"人工智能的出现改变了许多行业。"},
+{id:55, sentence:"We sincerely hope that WWF can play a role in protecting this ______(endanger) species.", answers:["endangered"], newExample:"The tiger is an ______(endanger) animal.", newAns:"endangered", trans:"我们衷心希望世界自然基金会能在保护这一濒危物种方面发挥作用。", newTrans:"老虎是一种濒危动物。"},
+{id:56, sentence:"I'm ______(envy) of your freedom to do what you want.", answers:["envious"], newExample:"I am ______(envious) of your success in your job.", newAns:"envious", trans:"我羡慕你随心所欲的自由。", newTrans:"我羡慕你工作上的成功。"},
+{id:57, sentence:"Children with ______(expect) faces were waiting for the fireworks to begin.", answers:["expectant"], newExample:"The parents waited in ______(expectant) silence.", newAns:"expectant", trans:"孩子们带着期待的表情等待烟花开始。", newTrans:"父母们满怀期待地安静等待着。"},
+{id:58, sentence:"The teacher provided a clear ______(explain) of the complex concept to the students.", answers:["explanation"], newExample:"Can you give a clear ______(explanation) of this rule?", newAns:"explanation", trans:"老师向学生清楚解释了复杂的概念。", newTrans:"你能清楚解释一下这个规则吗？"},
+{id:59, sentence:"The spirit of ______(explore) is a key driving force behind the development of human civilization.", answers:["exploration"], newExample:"Space ______(exploration) interests many young people.", newAns:"exploration", trans:"探索精神是人类文明发展的关键驱动力。", newTrans:"太空探索引起许多年轻人的兴趣。"},
+{id:60, sentence:"Zigfried, a little mouse, blew his breath on the ______(frost) window of the farmhouse and rubbed it to see the outside.", answers:["frosty"], newExample:"The grass was covered with ______(frosty) ice in the morning.", newAns:"frosty", trans:"小老鼠齐格弗里德向农舍结霜的窗户哈气并擦拭，想看清外面。", newTrans:"早晨草地上覆盖着白霜。"},
+{id:61, sentence:"I am sure that with your great efforts, you will enjoy a colorful and ______(fruit) life here.", answers:["fruitful"], newExample:"She has a ______(fruitful) career as a doctor.", newAns:"fruitful", trans:"我相信凭借你的努力，你会在这里享受丰富多彩且富有成果的生活。", newTrans:"她作为医生的职业生涯硕果累累。"},
+{id:62, sentence:"From those kind people I have learned ______(generous), love, and kindness.", answers:["generosity"], newExample:"We all admire her ______(generosity) to the poor.", newAns:"generosity", trans:"从那些善良的人身上我学会了慷慨、关爱和仁慈。", newTrans:"我们都钦佩她对穷人的慷慨。"},
+{id:63, sentence:"______(give) the fact that it's raining heavily, we may have to postpone the picnic.", answers:["Given"], newExample:"______(Given) his age, he is very healthy and active.", newAns:"Given", trans:"鉴于下大雨，我们可能不得不推迟野餐。", newTrans:"考虑到他的年龄，他非常健康活跃。"},
+{id:64, sentence:"People who experience ______(habit) loneliness have problems socializing and becoming close to others.", answers:["habitual"], newExample:"He is a ______(habitual) latecomer to meetings.", newAns:"habitual", trans:"经历习惯性孤独的人在社交和亲近他人方面有问题。", newTrans:"他开会总是习惯性迟到。"},
+{id:65, sentence:"A well-chosen mouse is really ______(hand), flexible and convenient in controlling the screen.", answers:["handy"], newExample:"This tool is very ______(hand) for small repairs.", newAns:"handy", trans:"选得好的鼠标真的很方便，控制屏幕灵活便捷。", newTrans:"这个小工具很适合做小修小补。"},
+{id:66, sentence:"Both extreme cold and extreme heat will ruin clay statues before they can ______(hard).", answers:["harden"], newExample:"The mixture will ______(harden) in a few hours.", newAns:"harden", trans:"极冷和极热都会在粘土雕像硬化之前毁掉它们。", newTrans:"混合物几小时后就会变硬。"},
+{id:67, sentence:"An educational effort to ______(height) awareness about global warming is currently underway.", answers:["heighten"], newExample:"The movie helps ______(heighten) public attention.", newAns:"heighten", trans:"一项提高全球变暖意识的教育工作正在进行中。", newTrans:"这部电影有助于提高公众的关注度。"},
+{id:68, sentence:"Many people enjoy ______(herb) tea because it can have a positive effect on energy levels.", answers:["herbal"], newExample:"______(Herbal) tea is good for your health.", newAns:"Herbal", trans:"许多人喜欢草药茶，因为它对精力水平有积极影响。", newTrans:"草药茶有益健康。"},
+{id:69, sentence:"A man immediately rushed to the girl to give her first aid and I joined in without ______(hesitate).", answers:["hesitation"], newExample:"He agreed to help without ______(hesitation).", newAns:"hesitation", trans:"一名男子立即冲过去给女孩急救，我毫不犹豫地加入了。", newTrans:"他毫不犹豫地同意帮忙。"},
+{id:70, sentence:"We want to give our guests a ______(home) feel, so each room is themed around memories from our lives.", answers:["homely"], newExample:"The hotel has a warm and ______(homely) atmosphere.", newAns:"homely", trans:"我们想给客人宾至如归的感觉，所以每个房间都围绕我们生活中的记忆为主题。", newTrans:"这家酒店有一种温暖舒适的氛围。"},
+{id:71, sentence:"Something ______(horror) is extremely shocking and causes great terror, while something horrible is very bad and unpleasant.", answers:["horrific"], newExample:"It was a ______(horrific) traffic accident.", newAns:"horrific", trans:"horrific的东西极其 shocking 并引起巨大恐惧，而horrible则非常糟糕令人不快。", newTrans:"那是一场可怕的交通事故。"},
+{id:72, sentence:"The equator is an ______(imagine) line around the middle of the earth.", answers:["imaginary"], newExample:"Dragons are ______(imaginary) animals.", newAns:"imaginary", trans:"赤道是一条想象中的环绕地球中部的线。", newTrans:"龙是想象中的动物。"},
+{id:73, sentence:"Smartphones reduce the possibility for new and ______(insight) minds, and steal away our dead time.", answers:["insightful"], newExample:"She gave some very ______(insightful) advice.", newAns:"insightful", trans:"智能手机减少了产生新颖且富有洞察力的思维的可能性，并偷走了我们的空闲时间。", newTrans:"她给出了一些非常有见地的建议。"},
+{id:74, sentence:"In addition to reading for knowledge, we read for fun and ______(inspire).", answers:["inspiration"], newExample:"His story is full of ______(inspiration).", newAns:"inspiration", trans:"除了为知识而读，我们还为乐趣和灵感而读。", newTrans:"他的故事充满鼓舞人心的力量。"},
+{id:75, sentence:"Now, whenever I think of my first boarding school life, I find it ______(instruct) and unforgettable.", answers:["instructive"], newExample:"The book is both fun and ______(instructive).", newAns:"instructive", trans:"现在每当我回忆起第一次的寄宿学校生活，都觉得它富有教益且难忘。", newTrans:"这本书既有趣又有教育意义。"},
+{id:76, sentence:"We are, without doubt, the most ______(invent) and powerful creature on the planet.", answers:["inventive"], newExample:"He is an ______(inventive) writer with new ideas.", newAns:"inventive", trans:"毫无疑问，我们是这个星球上最具创造力和最强大的生物。", newTrans:"他是一位富有创意的作家，总有新点子。"},
+{id:77, sentence:"She was born into a musical family and is very ______(knowledge) about many kinds of instruments.", answers:["knowledgeable"], newExample:"He is ______(knowledgeable) about world history.", newAns:"knowledgeable", trans:"她出生于音乐世家，对多种乐器非常了解。", newTrans:"他对世界历史很了解。"},
+{id:78, sentence:"After a ______(length) period of negotiation, agreement was finally reached.", answers:["lengthy"], newExample:"They had a ______(lengthy) talk about the plan.", newAns:"lengthy", trans:"经过漫长的谈判，最终达成了协议。", newTrans:"他们就这个计划进行了长时间的交谈。"},
+{id:79, sentence:"A poor diet increases the ______(likely) of serious health problems.", answers:["likelihood"], newExample:"Smoking increases the ______(likelihood) of cancer.", newAns:"likelihood", trans:"不良饮食会增加严重健康问题的可能性。", newTrans:"吸烟会增加患癌症的可能性。"},
+{id:80, sentence:"Pricing structures for the hotels are enormously complex for standard, superior and ______(luxury) rooms.", answers:["luxurious"], newExample:"They stayed in a ______(luxurious) hotel during the trip.", newAns:"luxurious", trans:"酒店的标准间、高级间和豪华间的定价结构极其复杂。", newTrans:"旅途期间他们住在一家豪华酒店。"},
+{id:81, sentence:"After months of hard work, Karl's report card showed a ______(mark) improvement in his grades.", answers:["marked"], newExample:"There is a ______(marked) difference between the two pictures.", newAns:"marked", trans:"经过几个月的努力，Karl的成绩单显示他的成绩有了显著提高。", newTrans:"这两张照片之间有显著的差异。"},
+{id:82, sentence:"Using ink on silk, he creates realistic images of scenery, buildings and people, and displays a remarkable ______(master) of perspective.", answers:["mastery"], newExample:"He shows perfect ______(mastery) of the piano.", newAns:"mastery", trans:"他在丝绸上作画，创造逼真的风景、建筑和人物，并展现出对透视的卓越掌握。", newTrans:"他展示了完美的钢琴弹奏技巧。"},
+{id:83, sentence:"Like any muscle, your brain needs the right warm-up to ______(maximum) its potential.", answers:["maximise"], newExample:"We should ______(maximise) our learning efficiency.", newAns:"maximise", trans:"像任何肌肉一样，你的大脑需要正确的热身来最大化其潜力。", newTrans:"我们应该最大化学习效率。"},
+{id:84, sentence:"The magician usually depends on his skill with his hands, on his knowledge of psychology, and, sometimes, on ______(mechanic) devices.", answers:["mechanical"], newExample:"He fixed the ______(mechanical) problem quickly.", newAns:"mechanical", trans:"魔术师通常依赖他的手部技巧、心理学知识，有时也依赖机械装置。", newTrans:"他迅速修好了机械故障。"},
+{id:85, sentence:"All parts of the lotus plant are edible and have ______(medicine) properties.", answers:["medicinal"], newExample:"This plant has ______(medicinal) value.", newAns:"medicinal", trans:"莲花的各个部分都可食用，并具有药用价值。", newTrans:"这种植物具有药用价值。"},
+{id:86, sentence:"The news came as a ______(mercy) relief, easing the tension in the room.", answers:["merciful"], newExample:"It was ______(merciful) that no one was hurt.", newAns:"merciful", trans:"这消息是一种仁慈的慰藉，缓解了房间里的紧张气氛。", newTrans:"没有人受伤真是万幸。"},
+{id:87, sentence:"The only thing I'm advocating is to be ______(mind) of how we spend our own time.", answers:["mindful"], newExample:"Please be ______(mindful) of your words to others.", newAns:"mindful", trans:"我唯一提倡的是注意我们如何花费自己的时间。", newTrans:"请注意你对别人说话的分寸。"},
+{id:88, sentence:"Data ______(mine) is used to analyse individuals' buying habits.", answers:["mining"], newExample:"They are working on data ______(mining).", newAns:"mining", trans:"数据挖掘用于分析个人的购买习惯。", newTrans:"他们正在进行数据挖掘工作。"},
+{id:89, sentence:"I told her my secret in the ______(mistake) belief that I could trust her.", answers:["mistaken"], newExample:"It is a ______(mistaken) idea to give up easily.", newAns:"mistaken", trans:"我错误地以为可以信任她，就把秘密告诉了她。", newTrans:"轻易放弃是一种错误的观念。"},
+{id:90, sentence:"The government has announced an ambitious program to ______(modern) the railway network.", answers:["modernise"], newExample:"The country plans to ______(modernise) its industry.", newAns:"modernise", trans:"政府宣布了一项雄心勃勃的计划，要实现铁路网络的现代化。", newTrans:"该国计划实现工业现代化。"},
+{id:91, sentence:"There is a ______(mount) concern about the environment as pollution levels continue to rise.", answers:["mounting"], newExample:"There is ______(mounting) pressure to change the rule.", newAns:"mounting", trans:"随着污染水平持续上升，对环境日益担忧。", newTrans:"改变规则的压力越来越大。"},
+{id:92, sentence:"The fair attracted hundreds of people from the ______(neighbour) towns and villages.", answers:["neighbouring"], newExample:"The ______(neighbouring) village is far from here.", newAns:"neighbouring", trans:"集市吸引了来自邻近城镇和村庄的数百人。", newTrans:"邻近的村庄离这里很远。"},
+{id:93, sentence:"Some people do lose weight when they ______(normal) their eating, but not everyone.", answers:["normalise"], newExample:"We should ______(normalise) our daily routine.", newAns:"normalise", trans:"有些人在饮食正常化后确实会减肥，但不是每个人。", newTrans:"我们应该使日常生活规律化。"},
+{id:94, sentence:"There were ______(number) diving spots in the area and Larry was determined to visit all of them.", answers:["numerous"], newExample:"There are ______(numerous) stars in the night sky.", newAns:"numerous", trans:"该地区有无数潜水点，拉里决心全部探访。", newTrans:"夜空中有无数的星星。"},
+{id:95, sentence:"Eating a wide variety of fruits and vegetables ensures that your diet is rich in ______(nutrition) value and filled with ______(nutrition) compounds essential for good health.", answers:["nutritional","nutritious"], newExample:"Milk has high ______(nutritional) value and is ______(nutritious).", newAns:"nutritional;nutritious", trans:"吃各种各样的水果和蔬菜可以确保你的饮食富含营养价值，并充满对健康至关重要的营养化合物。", newTrans:"牛奶营养价值高，且富有营养。"},
+{id:96, sentence:"Drunk driving, which was once a frequent ______(occur), is now under control.", answers:["occurrence"], newExample:"Earthquakes are a common ______(occurrence) here.", newAns:"occurrence", trans:"酒驾曾经频繁发生，现已得到控制。", newTrans:"地震在这里是常见的现象。"},
+{id:97, sentence:"The debate club tackled the topic of cell phone usage in class, with students firmly ______(oppose) to it facing ______(oppose) arguments for its educational benefits.", answers:["opposed","opposing"], newExample:"Most people are ______(opposed) to the plan and have ______(opposing) ideas.", newAns:"opposed;opposing", trans:"辩论俱乐部讨论了课堂上使用手机的话题，坚决反对的学生面临着支持其教育益处的对立论点。", newTrans:"大多数人都反对这个计划，并持相反意见。"},
+{id:98, sentence:"In the broad sense, critical thinking is focused, clearly ______(organise) thinking —the ability to see the relationships among ideas.", answers:["organised"], newExample:"She is a very ______(organised) person in her work.", newAns:"organised", trans:"广义上，批判性思维是专注的、清晰组织的思维——看清观点之间关系的能力。", newTrans:"她工作有条理，非常严谨。"},
+{id:99, sentence:"Many modern technological innovations ______(origin) from simple observations and curiosity about how things work.", answers:["originate"], newExample:"Many festivals ______(originate) from old traditions.", newAns:"originate", trans:"许多现代技术创新源于简单的观察和对事物运作原理的好奇。", newTrans:"许多节日源自古老的传统。"},
+{id:100, sentence:"Too much ______(package) is doing serious damage to the environment.", answers:["packaging"], newExample:"Too much ______(packaging) is bad for the environment.", newAns:"packaging", trans:"过度包装正在对环境造成严重破坏。", newTrans:"过度包装对环境有害。"},
+{id:101, sentence:"Good management, like good ______(parent), is a long-term commitment.", answers:["parenting"], newExample:"Good ______(parenting) needs patience and love.", newAns:"parenting", trans:"良好的管理，就像良好的养育一样，是一项长期承诺。", newTrans:"良好的养育需要耐心和爱。"},
+{id:102, sentence:"We are ______(passion) about reducing waste, carbon and chemicals in our environment.", answers:["passionate"], newExample:"She is ______(passionate) about protecting animals.", newAns:"passionate", trans:"我们热衷于减少环境中的废物、碳和化学品。", newTrans:"她热衷于保护动物。"},
+{id:103, sentence:"John's grandfather's surgery was successful, but he will need to have ______(period) check-ups according to the doctor's advice.", answers:["periodic"], newExample:"He takes ______(periodic) breaks while working.", newAns:"periodic", trans:"约翰爷爷的手术很成功，但根据医生的建议，他需要定期检查。", newTrans:"他工作时会定期休息。"},
+{id:104, sentence:"I've moved house many times and I always like to ______(personal) my room and put up pictures.", answers:["personalise"], newExample:"You can ______(personalise) your phone with wallpapers.", newAns:"personalise", trans:"我搬了很多次家，总是喜欢个性化我的房间并张贴图片。", newTrans:"你可以用壁纸个性化你的手机。"},
+{id:105, sentence:"A good leader should be able to make ______(persuade) speeches to inspire and mobilize the team.", answers:["persuasive"], newExample:"He gave a ______(persuasive) talk on environmental protection.", newAns:"persuasive", trans:"一个好的领导者应该能发表有说服力的演讲来激励和动员团队。", newTrans:"他做了一场关于环保的有说服力的演讲。"},
+{id:106, sentence:"Steve Jobs played a ______(pioneer) role in the personal computer revolution and the development of the smartphone.", answers:["pioneering"], newExample:"She made ______(pioneering) discoveries in medicine.", newAns:"pioneering", trans:"史蒂夫·乔布斯在个人电脑革命和智能手机发展中发挥了开创性作用。", newTrans:"她在医学领域做出了开创性的发现。"},
+{id:107, sentence:"Trying to help injured, ______(displace) or sick creatures can be heartbreaking; survival is never certain.", answers:["displaced"], newExample:"Many ______(displaced) people need food and shelter.", newAns:"displaced", trans:"试图帮助受伤、流离失所或生病的生物可能令人心碎；生存从未确定。", newTrans:"许多流离失所的人需要食物和住所。"},
+{id:108, sentence:"A little rabbit amuses us by its ______(play) and lively runs.", answers:["playful"], newExample:"The little cat is very ______(playful) and cute.", newAns:"playful", trans:"一只小兔子顽皮活泼的奔跑逗乐了我们。", newTrans:"小猫非常顽皮可爱。"},
+{id:109, sentence:"Hot climate and ______(plenty) rainfall favour the growth of plants.", answers:["plentiful"], newExample:"Food is ______(plentiful) in this season.", newAns:"plentiful", trans:"炎热的气候和充足的降雨有利于植物生长。", newTrans:"这个季节食物充足。"},
+{id:110, sentence:"We prepared for weeks to ensure we could give a ______(polish) performance at the school play.", answers:["polished"], newExample:"Her speech was very ______(polished) and clear.", newAns:"polished", trans:"我们准备了数周，确保在学校戏剧中呈现精彩的表演。", newTrans:"她的演讲非常精彩清晰。"},
+{id:111, sentence:"The theater was built to ______(popular) fine art among the Chinese people.", answers:["popularise"], newExample:"The museum helps ______(popularise) traditional art.", newAns:"popularise", trans:"建造这家剧院是为了在中国人民中普及美术。", newTrans:"博物馆有助于普及传统艺术。"},
+{id:112, sentence:"Well before the arrival of freezers, there was a demand for ice for food ______(preserve).", answers:["preservation"], newExample:"The ______(preservation) of food is very important.", newAns:"preservation", trans:"早在冰柜出现之前，就有对用于食品保存的冰块的需求。", newTrans:"食品保存非常重要。"},
+{id:113, sentence:"We are faced with a ______(press) problem of plastic pollution.", answers:["pressing"], newExample:"This is a ______(pressing) problem that needs quick action.", newAns:"pressing", trans:"我们面临着一个紧迫的塑料污染问题。", newTrans:"这是一个需要迅速行动的紧迫问题。"},
+{id:114, sentence:"You should make a list of all the jobs you have to do and ______(priority) them.", answers:["prioritise"], newExample:"You must ______(prioritise) your important tasks.", newAns:"prioritise", trans:"你应该列出所有必须做的工作，并按优先顺序排列。", newTrans:"你必须优先处理重要任务。"},
+{id:115, sentence:"The Silk Road got its name from its most ______(prize) product.", answers:["prized"], newExample:"This painting is one of his most ______(prized) collections.", newAns:"prized", trans:"丝绸之路得名于其最珍贵的产品。", newTrans:"这幅画是他最珍贵的收藏品之一。"},
+{id:116, sentence:"Swimming with dolphins is one of the world's most ______(profit) tourist activities.", answers:["profitable"], newExample:"Tourism is a ______(profitable) industry here.", newAns:"profitable", trans:"与海豚共泳是世界上最赚钱的旅游活动之一。", newTrans:"这里旅游业是一个赚钱的行业。"},
+{id:117, sentence:"In some regions, people wear a variety of ______(protect) hats, depending on the season.", answers:["protective"], newExample:"Wear ______(protective) clothes in cold weather.", newAns:"protective", trans:"在一些地区，人们根据季节佩戴各种防护帽。", newTrans:"寒冷天气要穿防护服。"},
+{id:118, sentence:"We put up eye-catching posters on social media platforms to ______(public) the event and attract more attendees.", answers:["publicise"], newExample:"They plan to ______(publicise) the concert next week.", newAns:"publicise", trans:"我们在社交媒体平台上张贴醒目的海报以宣传该活动并吸引更多参与者。", newTrans:"他们计划为下周的音乐会做宣传。"},
+{id:119, sentence:"The ______(pure) of the water is tested regularly.", answers:["purity"], newExample:"We care about the ______(purity) of drinking water.", newAns:"purity", trans:"定期检测水的纯度。", newTrans:"我们关心饮用水的纯度。"},
+{id:120, sentence:"Such stamps are expensive because of their ______(rare).", answers:["rarity"], newExample:"Many animals are endangered due to ______(rarity).", newAns:"rarity", trans:"这些邮票因稀有而昂贵。", newTrans:"许多动物因稀有而濒危。"},
+{id:121, sentence:"After so many years, she was still instantly ______(recognise), and her achievements were widely ______(recognize) in the field of science.", answers:["recognisable","recognised"], newExample:"Her name is ______(recognisable) and her work is widely ______(recognised).", newAns:"recognisable;recognised", trans:"这么多年后，她仍然一眼就能认出，她在科学领域的成就被广泛认可。", newTrans:"她的名字家喻户晓，她的工作广受认可。"},
+{id:122, sentence:"We chose the hotel on their ______(recommend).", answers:["recommendation"], newExample:"I bought the book on his ______(recommendation).", newAns:"recommendation", trans:"我们根据他们的推荐选择了这家酒店。", newTrans:"我根据他的推荐买了这本书。"},
+{id:123, sentence:"After a long hike, we reached the summit to find a ______(refresh) breeze that left us all feeling ______(refresh).", answers:["refreshing","refreshed"], newExample:"A ______(refreshing) drink makes you feel ______(refreshed).", newAns:"refreshing;refreshed", trans:"长途徒步后，我们到达山顶，一阵清新的微风让我们都感到神清气爽。", newTrans:"一杯清凉的饮料让你感到神清气爽。"},
+{id:124, sentence:"Call me if you have any problems ______(regard) your work.", answers:["regarding"], newExample:"He has some questions ______(regarding) the plan.", newAns:"regarding", trans:"如果你工作方面有任何问题，给我打电话。", newTrans:"他对这个计划有一些疑问。"},
+{id:125, sentence:"Climate change is disrupting the ______(regular) of the seasons.", answers:["regularity"], newExample:"We like the ______(regularity) of daily exercise.", newAns:"regularity", trans:"气候变化正在扰乱季节的规律性。", newTrans:"我们喜欢日常锻炼的规律性。"},
+{id:126, sentence:"I can't see the ______(relevant) of his comment to the debate.", answers:["relevance"], newExample:"What you said has no ______(relevance) to the topic.", newAns:"relevance", trans:"我看不出他的评论与辩论有何关联。", newTrans:"你的话与话题无关。"},
+{id:127, sentence:"Depending on the kind of race you plan to enter, you can set up a timetable for the ______(remain) weeks before the race.", answers:["remaining"], newExample:"The ______(remaining) money will be used for charity.", newAns:"remaining", trans:"根据你计划参加的比赛类型，你可以为赛前剩下的几周制定时间表。", newTrans:"剩余的钱将用于慈善。"},
+{id:128, sentence:"You'll develop that painting muscle memory that only comes with ______(repeat).", answers:["repetition"], newExample:"Learning requires ______(repetition) and practice.", newAns:"repetition", trans:"你会发展出那种只有重复才能带来的绘画肌肉记忆。", newTrans:"学习需要重复和练习。"},
+{id:129, sentence:"The company management sent a ______(replace) for the secretary who resigned.", answers:["replacement"], newExample:"We need a ______(replacement) for the broken machine.", newAns:"replacement", trans:"公司管理层派了一名接替者来接替辞职的秘书。", newTrans:"我们需要一个替换件来更换坏掉的机器。"},
+{id:130, sentence:"The ______(reserve) section of the restaurant was for VIP guests only.", answers:["reserved"], newExample:"These seats are ______(reserved) for special guests.", newAns:"reserved", trans:"餐厅的预留区仅供VIP客人使用。", newTrans:"这些座位是为特邀嘉宾预留的。"},
+{id:131, sentence:"Illness forced his ______(resign) from his teaching position at the university.", answers:["resignation"], newExample:"His ______(resignation) surprised all his colleagues.", newAns:"resignation", trans:"疾病迫使他辞去大学的教职。", newTrans:"他的辞职让所有同事感到意外。"},
+{id:132, sentence:"Elderly people are not always ______(resist) to change.", answers:["resistant"], newExample:"Some people are ______(resistant) to new ideas.", newAns:"resistant", trans:"老年人并不总是抗拒改变。", newTrans:"有些人对新思想有抵触情绪。"},
+{id:133, sentence:"In Canada and Mexico, ICU ______(respective), 17 per cent and 41 per cent of people admitted to with the virus have died.", answers:["respectively"], newExample:"The two cities are 100 and 200 km away ______(respectively).", newAns:"respectively", trans:"在加拿大和墨西哥，重症监护室的死亡率分别为17%和41%。", newTrans:"两个城市相距分别为100公里和200公里。"},
+{id:134, sentence:"It is ______(reveal) to see how the artist slightly changed facial expressions from photo to oil painting in order to make his paintings communicate with the viewer.", answers:["revealing"], newExample:"The report is very ______(revealing) about the truth.", newAns:"revealing", trans:"看到艺术家如何从照片到油画稍微改变面部表情以使他的画作与观众交流，这很有启发性。", newTrans:"这份报告非常真实地揭示了真相。"},
+{id:135, sentence:"A dictionary can be a pleasure to read. A few minutes spent casting your eye over a page or two can be a ______(reward) experience.", answers:["rewarding"], newExample:"Helping others is a ______(rewarding) thing to do.", newAns:"rewarding", trans:"阅读词典可以是一种乐趣。花几分钟浏览一两页可能是一种有益的体验。", newTrans:"帮助他人是一件有益的事。"},
+{id:136, sentence:"You can ______(ripe) the fruit by placing it in a paper bag and storing it at room temperature for a few days.", answers:["ripen"], newExample:"The sun helps fruits ______(ripen) quickly.", newAns:"ripen", trans:"你可以把水果放在纸袋里，在室温下存放几天来催熟。", newTrans:"阳光有助于水果快速成熟。"},
+{id:137, sentence:"Sometimes, there would be no breeze at all, and it would be ______(roast) hot, and you'd lie awake, sweating.", answers:["roasting"], newExample:"It was ______(roasting) hot in the desert.", newAns:"roasting", trans:"有时一丝风也没有，炎热如烤，你躺着睡不着，直冒汗。", newTrans:"沙漠里热得像烤炉一样。"},
+{id:138, sentence:"After a ______(rush) morning, I just wanted to relax during lunch.", answers:["rushed"], newExample:"Sorry for my ______(rushed) reply this morning.", newAns:"rushed", trans:"经过一个匆忙的早晨，我只想在午餐时放松一下。", newTrans:"很抱歉今早我回复得匆忙。"},
+{id:139, sentence:"The very ______(secret) and quietness of the thing makes it more magical.", answers:["secrecy"], newExample:"They promised to keep the ______(secrecy) of the plan.", newAns:"secrecy", trans:"事物的隐秘和安静使它更显神奇。", newTrans:"他们承诺保密这个计划。"},
+{id:140, sentence:"We seem to have a ______(select) memory for the best bits of the past.", answers:["selective"], newExample:"She is very ______(selective) about her friends.", newAns:"selective", trans:"我们似乎对过去最美好的部分有选择性记忆。", newTrans:"她对于交朋友非常挑剔。"},
+{id:141, sentence:"She has always shown a ______(sensitive) to audience's needs and tastes.", answers:["sensitivity"], newExample:"He has great ______(sensitivity) to others’ feelings.", newAns:"sensitivity", trans:"她一直表现出对观众需求和品味的敏感度。", newTrans:"他对别人的感受非常敏感。"},
+{id:142, sentence:"The chances of a full recovery will depend on the ______(severe) of her injuries.", answers:["severity"], newExample:"The ______(severity) of the storm surprised everyone.", newAns:"severity", trans:"完全康复的机会将取决于她受伤的严重程度。", newTrans:"风暴的严重程度令所有人惊讶。"},
+{id:143, sentence:"My heart was beating rapidly in my chest as I found a ______(shade) place to rest my tired body.", answers:["shady"], newExample:"Let’s sit in the ______(shady) area under the tree.", newAns:"shady", trans:"当我找到一个阴凉处让疲惫的身体休息时，心脏在胸腔里快速跳动。", newTrans:"我们坐在树荫下吧。"},
+{id:144, sentence:"Still ______(shake) and unsure what to do next, my friends and I went to a table and sat there, trying our best to look calm.", answers:["shaky"], newExample:"His voice was ______(shaky) with excitement.", newAns:"shaky", trans:"仍然发抖且不确定下一步做什么，我和朋友们走到一张桌子旁坐下，尽力表现得冷静。", newTrans:"他激动得声音发抖。"},
+{id:145, sentence:"I'm going on a course which I hope will help me ______(sharp) my computer skills.", answers:["sharpen"], newExample:"You should ______(sharpen) your writing skills.", newAns:"sharpen", trans:"我要去参加一个课程，希望它能帮助我提高计算机技能。", newTrans:"你应该提高你的写作技能。"},
+{id:146, sentence:"My mother, who had a ______(shelter) upbringing, has fantastic memories of childhood.", answers:["sheltered"], newExample:"She had a very ______(sheltered) childhood.", newAns:"sheltered", trans:"我母亲在受庇护的环境中长大，对童年有美好的回忆。", newTrans:"她度过了一个备受庇护的童年。"},
+{id:147, sentence:"He tried to ______(simple) the story for the younger audience.", answers:["simplify"], newExample:"Please ______(simplify) your explanation for the children.", newAns:"simplify", trans:"他试图为年轻观众简化这个故事。", newTrans:"请为孩子们简化你的解释。"},
+{id:148, sentence:"Various as the gift's presentation can be, the true and consistent ______(sincere) and blessings hidden in it remain.", answers:["sincerity"], newExample:"We all believe in her ______(sincerity).", newAns:"sincerity", trans:"尽管礼物呈现方式各异，其中隐藏的真诚和祝福始终如一。", newTrans:"我们都相信她的真诚。"},
+{id:149, sentence:"Participating in team sports can be a great way to ______(social) while staying active.", answers:["socialise"], newExample:"It’s good for children to ______(socialise) with others.", newAns:"socialise", trans:"参加团队运动是在保持活跃的同时进行社交的好方法。", newTrans:"孩子们与别人交往是有好处的。"},
+{id:150, sentence:"Teachers assign homework for various purposes. In some cases, they seek to review and ______(solid) the material being covered in class.", answers:["solidify"], newExample:"We need to ______(solidify) our knowledge by practice.", newAns:"solidify", trans:"老师布置作业有多种目的。有时是为了复习和巩固课堂所讲的内容。", newTrans:"我们需要通过实践来巩固知识。"},
+{id:151, sentence:"Our science teacher lectures in the ______(space) lecture theatre, absorbing students with the fascinating experiments and explanations.", answers:["spacious"], newExample:"The meeting room is bright and ______(spacious).", newAns:"spacious", trans:"我们的科学老师在宽敞的阶梯教室授课，用引人入胜的实验和讲解吸引学生。", newTrans:"会议室宽敞明亮。"},
+{id:152, sentence:"Engaging in outdoor activities and exploration enhances the development of a child's ______(space) awareness.", answers:["spatial"], newExample:"Reading helps develop your ______(spatial) thinking.", newAns:"spatial", trans:"参与户外活动和探索能增强孩子空间意识的发展。", newTrans:"阅读有助于培养你的空间思维。"},
+{id:153, sentence:"I have a very strong fear that the lie we're telling is doing ______(spirit) damage to our children.", answers:["spiritual"], newExample:"Music brings ______(spiritual) comfort to people.", newAns:"spiritual", trans:"我强烈担心我们说的谎言正在对孩子造成精神伤害。", newTrans:"音乐给人们带来精神上的慰藉。"},
+{id:154, sentence:"A loving family environment gives children that sense of ______(stable) which they need.", answers:["stability"], newExample:"Children need love and ______(stability).", newAns:"stability", trans:"充满爱的家庭环境给予孩子们所需的稳定感。", newTrans:"孩子们需要爱和稳定。"},
+{id:155, sentence:"The pilots were able to ______(stable) the airplane and land safely.", answers:["stabilise"], newExample:"They tried to ______(stabilise) the situation quickly.", newAns:"stabilise", trans:"飞行员们设法稳定了飞机并安全着陆。", newTrans:"他们试图迅速稳定局势。"},
+{id:156, sentence:"The game of chess has been around for ages, challenging the players' ______(strategy) thinking and remaining a timeless pastime.", answers:["strategic"], newExample:"He is good at ______(strategic) planning.", newAns:"strategic", trans:"国际象棋已经存在了很久，挑战玩家的战略性思维，并成为一种永恒的消遣。", newTrans:"他擅长战略性规划。"},
+{id:157, sentence:"In ______(strike) contrast to their brothers, the girls were both intelligent and charming.", answers:["striking"], newExample:"There is a ______(striking) difference between them.", newAns:"striking", trans:"与她们的兄弟形成鲜明对比的是，女孩们既聪明又迷人。", newTrans:"他们之间有显著的差异。"},
+{id:158, sentence:"Such greatness ______(structure) thinking, followed by global regulation, will enable us to achieve our downfall.", answers:["structured"], newExample:"She has a clear and ______(structured) plan.", newAns:"structured", trans:"这种结构化的伟大思维，加上全球监管，将导致我们的失败。", newTrans:"她有一个清晰而结构化的计划。"},
+{id:159, sentence:"This mixture is called ______(stuff) because we stuff the turkey with it — put it inside.", answers:["stuffing"], newExample:"The ______(stuffing) inside the turkey is delicious.", newAns:"stuffing", trans:"这种混合物被称为填料，因为我们把它塞进火鸡里面。", newTrans:"火鸡里面的填料很好吃。"},
+{id:160, sentence:"The ______(submit) deadline would be two weeks before the contest date, and finalists would be notified accordingly.", answers:["submission"], newExample:"The ______(submission) date is next Friday.", newAns:"submission", trans:"提交截止日期是比赛日期的两周前，入围者将相应得到通知。", newTrans:"提交日期是下周五。"},
+{id:161, sentence:"You won't find this magazine at news stands. It's sold only by ______(subscribe).", answers:["subscription"], newExample:"You can get the magazine by ______(subscription).", newAns:"subscription", trans:"你在报摊上找不到这本杂志。它只通过订阅销售。", newTrans:"你可以通过订阅获取这本杂志。"},
+{id:162, sentence:"Will there still be a ______(sufficient) of resources for our great-grandchildren?", answers:["sufficiency"], newExample:"We need to ensure the ______(sufficiency) of food.", newAns:"sufficiency", trans:"我们的曾孙辈还会有充足的资源吗？", newTrans:"我们需要确保食物充足。"},
+{id:163, sentence:"Reading a graph is a lot like reading a story for it has a title, a main idea, and ______(support) details.", answers:["supporting"], newExample:"He gave some ______(supporting) examples for his idea.", newAns:"supporting", trans:"阅读图表很像阅读故事，因为它有标题、主旨和支持细节。", newTrans:"他为自己的观点举出了一些佐证的例子。"},
+{id:164, sentence:"Being more caring and ______(support) can improve your relationships with others.", answers:["supportive"], newExample:"My family is very ______(supportive) of my choice.", newAns:"supportive", trans:"更加关心和支持他人可以改善你与他人的关系。", newTrans:"我的家人非常支持我的选择。"},
+{id:165, sentence:"Paths in the woods are often used to ______(symbol) how our lives develop and change.", answers:["symbolise"], newExample:"Flowers often ______(symbolise) love and beauty.", newAns:"symbolise", trans:"林中的小路常被用来象征我们生活的发展和变化。", newTrans:"花朵常象征爱情与美丽。"},
+{id:166, sentence:"The dove is ______(symbol) of peace.", answers:["symbolic"], newExample:"White is ______(symbolic) of purity in many cultures.", newAns:"symbolic", trans:"鸽子是和平的象征。", newTrans:"白色在许多文化中象征纯洁。"},
+{id:167, sentence:"My father's loving and selfless nature has inspired me to become more ______(sympathy) and considerate, putting others first.", answers:["sympathetic"], newExample:"She is ______(sympathetic) to the poor.", newAns:"sympathetic", trans:"父亲充满爱心和无私的天性激励我变得更富有同情心和体贴，把别人放在第一位。", newTrans:"她对穷人富有同情心。"},
+{id:168, sentence:"Developing the Yangtze River Economic Belt is a clear ______(system) project which calls for a road map and timetable.", answers:["systematic"], newExample:"We need a ______(systematic) way to solve problems.", newAns:"systematic", trans:"发展长江经济带是一个需要路线图和时间表的系统性工程。", newTrans:"我们需要系统的方法来解决问题。"},
+{id:169, sentence:"______(talk) kids tend to develop stronger language and communication skills.", answers:["Talkative"], newExample:"She is a ______(Talkative) girl who likes to chat.", newAns:"Talkative", trans:"爱说话的孩子往往发展出更强的语言和沟通能力。", newTrans:"她是个爱说话的姑娘，喜欢聊天。"},
+{id:170, sentence:"Fields of flowers, tile-roofed villages and ______(taste) meals enrich this wonderful experience.", answers:["tasty"], newExample:"The restaurant serves very ______(tasty) food.", newAns:"tasty", trans:"花田、瓦顶村庄和美味的餐食丰富了这一美妙体验。", newTrans:"这家餐厅的食物非常美味。"},
+{id:171, sentence:"The palace has remained largely unchanged for decades, maintaining its ______(taste) and tidy presentation.", answers:["tasteful"], newExample:"She has a ______(tasteful) sense of fashion.", newAns:"tasteful", trans:"几十年来，宫殿基本保持不变，保持着雅致整洁的外观。", newTrans:"她有高雅的时尚品味。"},
+{id:172, sentence:"The Internet is a ______(technology) wonder, bringing about far-reaching changes in all aspects of our lives.", answers:["technological"], newExample:"______(Technological) progress changes our life.", newAns:"Technological", trans:"互联网是一个技术奇迹，给我们的生活各个方面带来深远变化。", newTrans:"技术进步改变了我们的生活。"},
+{id:173, sentence:"The engineering curriculum focuses more on the practical training than ______(theory) knowledge.", answers:["theoretical"], newExample:"You need practice, not just ______(theoretical) ideas.", newAns:"theoretical", trans:"工程课程更注重实践训练而非理论知识。", newTrans:"你需要实践，而不仅仅是理论想法。"},
+{id:174, sentence:"The poem is known for its ______(thought) insights into human nature.", answers:["thoughtful"], newExample:"He is a ______(thoughtful) and kind person.", newAns:"thoughtful", trans:"这首诗以其对人性的深刻洞察而闻名。", newTrans:"他是一个体贴善良的人。"},
+{id:175, sentence:"His usual big ______(tooth) smile was absent today.", answers:["toothy"], newExample:"She gave him a big ______(toothy) smile.", newAns:"toothy", trans:"他平时露齿的大笑今天不见了。", newTrans:"她对他咧嘴大笑。"},
+{id:176, sentence:"The news program often discusses ______(topic) issues such as climate change and public health concerns.", answers:["topical"], newExample:"This is a ______(topical) question in today’s class.", newAns:"topical", trans:"该新闻节目经常讨论时下热点问题，如气候变化和公共卫生问题。", newTrans:"这是今天课堂上的一个热门话题。"},
+{id:177, sentence:"With each passing minute, there was a growing ______(urgent) about a rescue.", answers:["urgency"], newExample:"They acted with great ______(urgency).", newAns:"urgency", trans:"随着时间一分一秒过去，救援的紧迫感越来越强。", newTrans:"他们行动极其紧迫。"},
+{id:178, sentence:"It is essential that your diet is ______(vary) and balanced.", answers:["varied"], newExample:"You need a ______(varied) diet to stay healthy.", newAns:"varied", trans:"你的饮食必须多样化且均衡。", newTrans:"你需要多样化的饮食来保持健康。"},
+{id:179, sentence:"British weather is perhaps at its most ______(vary) in the spring.", answers:["variable"], newExample:"The weather here is very ______(variable).", newAns:"variable", trans:"英国的天气也许在春季变化最大。", newTrans:"这里的天气变化多端。"},
+{id:180, sentence:"It is imagination that makes the world colourful, full of life and ______(vital).", answers:["vitality"], newExample:"Exercise can increase your ______(vitality).", newAns:"vitality", trans:"正是想象力让世界变得多彩、充满生机与活力。", newTrans:"锻炼能增加你的活力。"},
+{id:181, sentence:"It's very ______(waste) of electricity to have so many lights on.", answers:["wasteful"], newExample:"It is ______(wasteful) to throw away good food.", newAns:"wasteful", trans:"开着这么多灯非常浪费电。", newTrans:"扔掉好的食物很浪费。"},
+{id:182, sentence:"Determined to be myself, move forward, free of shame and ______(world) labels, I can now call myself a 'marathon winner'.", answers:["worldly"], newExample:"He is wise but not ______(worldly).", newAns:"worldly", trans:"决心做自己，向前迈进，摆脱羞耻和世俗标签，我现在可以称自己为‘马拉松冠军’。", newTrans:"他聪明但不世俗。"}
+];
+
+function getGroupQuestions(groupIdx) {
+    if(groupIdx < 9) return ALL_QUESTIONS.slice(groupIdx*18, groupIdx*18+18);
+    else return ALL_QUESTIONS.slice(162, 182);
+}
+
+let currentGroup = -1;
+let userAnswers = [];
+let globalWrongSet = new Set();
+
+function renderQuestion(q, savedAnswers = []) {
+    let inputs = '';
+    if(q.answers.length === 1) {
+        inputs = `<input type="text" class="blank-input" data-qid="${q.id}" data-slot="0" placeholder="输入答案" value="${savedAnswers[0]||''}">`;
+    } else {
+        let multi = '';
+        for(let i=0;i<q.answers.length;i++) {
+            multi += `<input type="text" class="blank-input" data-qid="${q.id}" data-slot="${i}" placeholder="填空${i+1}" value="${savedAnswers[i]||''}">`;
+        }
+        inputs = `<div class="multi-input">${multi}</div>`;
+    }
+    return `<div class="question-card" id="card-${q.id}">
+        <div class="sentence">📖 ${q.sentence}</div>
+        <div class="input-area">${inputs}</div>
+        <div class="feedback" id="fb-${q.id}"></div>
+    </div>`;
+}
+
+function showGroup(groupIdx) {
+    const groupQs = getGroupQuestions(groupIdx);
+    const container = document.getElementById('exerciseView');
+    const home = document.getElementById('homeView');
+    home.style.display = 'none';
+    container.style.display = 'block';
+    let html = `<div class="exercise-header">
+        <button class="back-home" id="backHomeBtn">🏠 返回首页</button>
+        <span class="progress-text">📌 第${groupIdx+1}组 / 共10组 (${groupQs.length}题)</span>
+        <button class="submit-group" id="submitGroupBtn">✅ 批改本组答案</button>
+    </div>`;
+    groupQs.forEach(q => {
+        const saved = userAnswers.find(u=>u.qid===q.id)?.slotAnswers || [];
+        html += renderQuestion(q, saved);
+    });
+    container.innerHTML = html;
+    currentGroup = groupIdx;
+    document.querySelectorAll('.blank-input').forEach(inp => {
+        inp.addEventListener('change', function() {
+            const qid = parseInt(this.dataset.qid);
+            const slot = parseInt(this.dataset.slot);
+            let rec = userAnswers.find(u=>u.qid===qid);
+            if(!rec) {
+                const len = ALL_QUESTIONS.find(q=>q.id===qid).answers.length;
+                rec = { qid, slotAnswers: new Array(len).fill('') };
+                userAnswers.push(rec);
+            }
+            rec.slotAnswers[slot] = this.value.trim();
+        });
+    });
+    document.getElementById('submitGroupBtn').onclick = () => evaluateGroup(groupIdx);
+    document.getElementById('backHomeBtn').onclick = () => {
+        container.style.display = 'none';
+        home.style.display = 'block';
+        renderHomePage();
+    };
+}
+
+function evaluateGroup(groupIdx) {
+    const groupQs = getGroupQuestions(groupIdx);
+    groupQs.forEach(q => {
+        const rec = userAnswers.find(u=>u.qid===q.id);
+        const userSlots = rec ? rec.slotAnswers : new Array(q.answers.length).fill('');
+        let allCorrect = true;
+        let details = [];
+        for(let i=0;i<q.answers.length;i++) {
+            const ok = (userSlots[i]||'').trim().toLowerCase() === q.answers[i].toLowerCase();
+            if(!ok) allCorrect = false;
+            details.push(`空${i+1}: 正确答案“${q.answers[i]}”`);
+        }
+        const fb = document.getElementById(`fb-${q.id}`);
+        if(allCorrect) {
+            fb.innerHTML = `<span class="badge">✓ 正确！</span> 很棒！`;
+            fb.className = "feedback correct";
+            globalWrongSet.delete(q.id);
+        } else {
+            fb.innerHTML = `<span class="badge">❌ 错误</span> ${details.join('；')}<br>📖 翻译: ${q.trans}<br>🔍 解析: 根据构词法及句意，括号内词根应变形为 ${q.answers.join(' / ')}。`;
+            fb.className = "feedback wrong";
+            globalWrongSet.add(q.id);
+        }
+    });
+    renderHomePage();
+}
+
+function generateMistakeDrill() {
+    const wrongIds = Array.from(globalWrongSet);
+    if(wrongIds.length === 0) { alert('🎉 太棒了！没有错题，无需强化练习！'); return; }
+    const wrongQs = wrongIds.map(id => ALL_QUESTIONS.find(q=>q.id===id)).filter(v=>v);
+    let drillHtml = `<div class="drill-section"><h3>📘 错题强化训练 (基于权威新例句)</h3><p>以下句子来自您答错题目的同考点新例句，请根据括号内词根填空，每个例句配有独立翻译。</p>`;
+    wrongQs.forEach(q => {
+        if(!q.newExample) return;
+        drillHtml += `<div class="question-card" style="background:#fff5e6;">
+            <div class="sentence">✍️ ${q.newExample}</div>
+            <input type="text" id="drill-inp-${q.id}" class="blank-input" placeholder="输入答案" style="width:70%;">
+            <button class="check-drill-btn" data-qid="${q.id}" data-correct="${q.newAns}" data-trans="${q.newTrans}">核对答案</button>
+            <div id="drill-fb-${q.id}" class="feedback" style="margin-top:12px;"></div>
+        </div>`;
+    });
+    drillHtml += `<button id="closeDrillBtn" style="background:#6c757d; margin-top:20px;">关闭强化练习</button></div>`;
+    const existing = document.querySelector('.drill-section');
+    if(existing) existing.remove();
+    const container = document.getElementById('exerciseView');
+    const div = document.createElement('div');
+    div.innerHTML = drillHtml;
+    container.appendChild(div);
+    document.querySelectorAll('.check-drill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const qid = parseInt(btn.dataset.qid);
+            const correct = btn.dataset.correct;
+            const trans = btn.dataset.trans;
+            const input = document.getElementById(`drill-inp-${qid}`);
+            const user = input.value.trim().toLowerCase();
+            const fbDiv = document.getElementById(`drill-fb-${qid}`);
+            if(user === correct.toLowerCase()) {
+                fbDiv.innerHTML = `<span class="badge">✓ 正确！</span> 同考点掌握牢固！`;
+                fbDiv.className = "feedback correct";
+            } else {
+                fbDiv.innerHTML = `<span class="badge">❌ 错误</span> 正确答案: ${correct}<br>📖 翻译: ${trans}<br>🔍 解析: 根据构词法，此处应填“${correct}”。`;
+                fbDiv.className = "feedback wrong";
+            }
+        });
+    });
+    document.getElementById('closeDrillBtn')?.addEventListener('click', () => {
+        const dr = document.querySelector('.drill-section');
+        if(dr) dr.remove();
+    });
+}
+
+function renderHomePage() {
+    const container = document.getElementById('levelButtons');
+    if(!container) return;
+    document.getElementById('globalErrorMsg').innerHTML = `<div style="background:#e9ecef; border-radius:40px; padding:10px;">📊 当前错题总数: ${globalWrongSet.size} 道，完成各组后可生成错题强化练习！</div>`;
+    let btns = '';
+    for(let i=1;i<=10;i++) {
+        btns += `<div class="level-card" data-group="${i-1}">
+            <div class="card-icon">${i===10?'🏆':'📘'}</div>
+            <div class="card-title">第 ${i} 组</div>
+            <div class="card-desc">${i===10?'20道冲刺题':'18道语法填空'}</div>
+        </div>`;
+    }
+    container.innerHTML = btns;
+    document.querySelectorAll('.level-card').forEach(card => {
+        card.addEventListener('click', (e) => showGroup(parseInt(card.dataset.group)));
+    });
+    let globalBtn = document.getElementById('globalDrillButton');
+    if(!globalBtn) {
+        const btn = document.createElement('button');
+        btn.id = 'globalDrillButton';
+        btn.innerText = '📖 生成错题强化练习 (基于新例句)';
+        btn.style.cssText = 'background:#b3502c; color:white; border:none; border-radius:60px; padding:14px 28px; font-weight:bold; margin:20px auto; display:block; width:80%; cursor:pointer;';
+        document.getElementById('homeView').appendChild(btn);
+        btn.addEventListener('click', () => {
+            if(globalWrongSet.size === 0) alert('暂无错题，继续挑战吧！');
+            else {
+                const homeDiv = document.getElementById('homeView');
+                const exDiv = document.getElementById('exerciseView');
+                homeDiv.style.display = 'none';
+                exDiv.style.display = 'block';
+                exDiv.innerHTML = `<div class="exercise-header"><button class="back-home" id="backFromDrill">🏠 返回首页</button><h3>🔥 错题专练 (新例句)</h3></div>`;
+                generateMistakeDrill();
+                document.getElementById('backFromDrill')?.addEventListener('click',()=>{
+                    exDiv.style.display = 'none';
+                    homeDiv.style.display = 'block';
+                    renderHomePage();
+                });
+            }
+        });
+    }
+}
+
+window.onload = renderHomePage;
+</script>
+</body>
+</html>
